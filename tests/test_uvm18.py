@@ -37,6 +37,12 @@ class EncodingTests(unittest.TestCase):
         expected = (3, (816, 778, 464))
         self.assertEqual(decode(encode(*expected)), expected)
 
+    def test_and_follows_specified_indirect_addresses(self):
+        memory = {816: 0b1010, 778: 900, 464: 0b1100}
+        result = execute(encode(3, (816, 778, 464)), memory)
+        self.assertEqual(result[900], 0b1000)
+        self.assertEqual(result[778], 900)
+
 
 class ExecutionTests(unittest.TestCase):
     """Check source parsing and virtual memory behavior."""

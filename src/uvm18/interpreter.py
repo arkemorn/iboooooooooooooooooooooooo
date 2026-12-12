@@ -55,10 +55,16 @@ def execute(machine_code, memory=None):
             pointer = _read(data_memory, fields["C"])
             _write(data_memory, pointer + fields["D"], source)
         elif opcode == AND_OPCODE:
-            left = _read(data_memory, fields["D"])
-            right = _read(data_memory, fields["B"])
-            destination = _read(data_memory, fields["C"])
-            _write(data_memory, destination, left & right)
+            first_operand_address = fields["D"]
+            second_operand_address = fields["B"]
+            destination_pointer_address = fields["C"]
+            first_operand = _read(data_memory, first_operand_address)
+            second_operand = _read(data_memory, second_operand_address)
+            destination_address = _read(
+                data_memory, destination_pointer_address
+            )
+            result = first_operand & second_operand
+            _write(data_memory, destination_address, result)
         else:
             raise ValueError(f"unsupported opcode at command {address}")
     return data_memory
