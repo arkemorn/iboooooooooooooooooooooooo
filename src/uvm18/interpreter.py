@@ -3,7 +3,17 @@
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
-from .isa import COMMAND_SIZE, INSTRUCTIONS, MEMORY_SIZE, WORD_MASK, decode
+from .isa import (
+    AND_OPCODE,
+    COMMAND_SIZE,
+    INSTRUCTIONS,
+    LOAD_OPCODE,
+    MEMORY_SIZE,
+    READ_OPCODE,
+    WORD_MASK,
+    WRITE_OPCODE,
+    decode,
+)
 
 
 def _read(memory, address):
@@ -34,17 +44,17 @@ def execute(machine_code, memory=None):
         fields = dict(zip(
             (field.name for field in INSTRUCTIONS[opcode].fields), operands
         ))
-        if opcode == 2:
+        if opcode == LOAD_OPCODE:
             _write(data_memory, fields["B"], fields["C"])
-        elif opcode == 7:
+        elif opcode == READ_OPCODE:
             pointer = _read(data_memory, fields["C"])
             target = pointer + fields["B"]
             _write(data_memory, fields["D"], _read(data_memory, target))
-        elif opcode == 6:
+        elif opcode == WRITE_OPCODE:
             source = _read(data_memory, fields["B"])
             pointer = _read(data_memory, fields["C"])
             _write(data_memory, pointer + fields["D"], source)
-        elif opcode == 3:
+        elif opcode == AND_OPCODE:
             left = _read(data_memory, fields["D"])
             right = _read(data_memory, fields["B"])
             destination = _read(data_memory, fields["C"])

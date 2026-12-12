@@ -5,6 +5,10 @@ from dataclasses import dataclass
 COMMAND_SIZE = 11
 WORD_MASK = (1 << 32) - 1
 MEMORY_SIZE = 1 << 28
+LOAD_OPCODE = 2
+READ_OPCODE = 7
+WRITE_OPCODE = 6
+AND_OPCODE = 3
 
 
 @dataclass(frozen=True)
@@ -25,17 +29,19 @@ class Instruction:
 
 
 INSTRUCTIONS = {
-    2: Instruction("LOAD", 2, (Field("B", 28), Field("C", 32))),
-    7: Instruction(
-        "READ", 7,
+    LOAD_OPCODE: Instruction(
+        "LOAD", LOAD_OPCODE, (Field("B", 28), Field("C", 32))
+    ),
+    READ_OPCODE: Instruction(
+        "READ", READ_OPCODE,
         (Field("B", 9), Field("C", 28), Field("D", 28)),
     ),
-    6: Instruction(
-        "WRITE", 6,
+    WRITE_OPCODE: Instruction(
+        "WRITE", WRITE_OPCODE,
         (Field("B", 28), Field("C", 28), Field("D", 9)),
     ),
-    3: Instruction(
-        "AND", 3,
+    AND_OPCODE: Instruction(
+        "AND", AND_OPCODE,
         (Field("B", 28), Field("C", 28), Field("D", 28)),
     ),
 }

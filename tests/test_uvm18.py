@@ -50,12 +50,12 @@ class ExecutionTests(unittest.TestCase):
         memory = {10: 155}
         memory.update({100 + i: value for i, value in enumerate(values)})
         source = "".join(
-            f"2, 11, {100 + i}\n2, 12, {200 + i}\n"
+            f"2, 11, {100 + i}\n2, 12, {100 + i}\n"
             f"3, 10, 12, {100 + i}\n"
             for i in range(len(values))
         )
         result = execute(assemble_source(source), memory)
-        actual = [result[200 + i] for i in range(len(values))]
+        actual = [result[100 + i] for i in range(len(values))]
         self.assertEqual(actual, [value & 155 for value in values])
 
     def test_three_demonstration_programs(self):
@@ -69,10 +69,12 @@ class ExecutionTests(unittest.TestCase):
             source_path = project / "examples" / program_name
             input_path = project / "examples" / input_name
             source = source_path.read_text(encoding="utf-8")
-            memory = load_xml_memory(input_path)
-            result = execute(assemble_source(source), memory)
-            actual = [result[200 + index] for index in range(6)]
-            expected = [memory[100 + index] & mask for index in range(6)]
+            initial_memory = load_xml_memory(input_path)
+            result = execute(assemble_source(source), initial_memory.copy())
+            actual = [result[100 + index] for index in range(6)]
+            expected = [
+                initial_memory[100 + index] & mask for index in range(6)
+            ]
             self.assertEqual(actual, expected, program_name)
 
     def test_indirect_copy(self):
